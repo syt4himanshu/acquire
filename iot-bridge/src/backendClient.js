@@ -130,8 +130,13 @@ class BackendClient extends EventEmitter {
      * machine's — and a timestamp the device cannot influence is the one the
      * audit trail should carry.
      */
-    sendReading(grams) {
-        const sent = this._send({ type: "reading", grams, ts: Date.now() });
+    sendReading(grams, diagnostics = {}) {
+        const sent = this._send({
+            type: "reading", grams, ts: Date.now(),
+            // Temporary diagnostics only; backend logs these and never persists them.
+            rawValue: diagnostics.rawValue ?? null,
+            calculatedGrams: diagnostics.calculatedGrams ?? null,
+        });
         if (sent) {
             this.readingsForwarded += 1;
         } else {
