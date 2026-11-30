@@ -130,7 +130,16 @@ class Bridge extends EventEmitter {
                     );
                 }
 
-                const forwarded = this.client.sendReading(message.grams);
+                logger.info("[WEIGH-DIAG] Parsed serial reading", {
+                    grams: message.grams,
+                    rawValue: message.rawValue,
+                    calculatedGrams: message.calculatedGrams,
+                    rawFrame: message.raw,
+                });
+                const forwarded = this.client.sendReading(message.grams, {
+                    rawValue: message.rawValue,
+                    calculatedGrams: message.calculatedGrams,
+                });
                 if (forwarded) {
                     // Log every successful forward for debugging, but at debug level
                     // to avoid flooding the console at 1 Hz
