@@ -21,6 +21,9 @@ const deviceReadingFrameSchema = Joi.object({
     .required(),
   ts: Joi.number().integer().min(0).required(),
   sessionId: Joi.string().max(150).allow(null).default(null),
+  // Temporary sensor diagnostics. Logged at ingestion only; never persisted.
+  rawValue: Joi.number().integer().allow(null).optional(),
+  calculatedGrams: Joi.number().allow(null).optional(),
 });
 
 // Device/bridge -> /ws/iot, once per connection, immediately after the
