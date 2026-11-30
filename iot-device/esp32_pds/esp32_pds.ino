@@ -92,11 +92,16 @@ void sendError(const char* code, const char* detail) {
 // ===============================
 // SEND WEIGHT READING
 // ===============================
-void sendReading(float grams) {
+void sendReading(float grams, long rawValue, float calculatedGrams) {
 
   Serial.print("{\"type\":\"reading\"");
   Serial.print(",\"grams\":");
   Serial.print(grams, 1);
+  // TEMPORARY WEIGHING DIAGNOSTICS: raw HX711 count and value before negative clamp.
+  Serial.print(",\"rawValue\":");
+  Serial.print(rawValue);
+  Serial.print(",\"calculatedGrams\":");
+  Serial.print(calculatedGrams, 2);
 
   Serial.print(",\"ts\":");
   Serial.print(millis());
@@ -154,7 +159,8 @@ void loop() {
   float weightKg =
       (rawValue - ZERO_RAW) / CALIBRATION_FACTOR;
 
-  float weightGrams = weightKg * 1000.0;
+  float calculatedGrams = weightKg * 1000.0;
+  float weightGrams = calculatedGrams;
 
   // -------------------------------
   // Remove small negative noise
@@ -209,7 +215,7 @@ void loop() {
   // -------------------------------
   if (millis() - lastReading >= READING_INTERVAL) {
 
-    sendReading(weightGrams);
+    sendReading(weightGrams, rawValue, calculatedGrams);
 
     lastReading = millis();
   }
