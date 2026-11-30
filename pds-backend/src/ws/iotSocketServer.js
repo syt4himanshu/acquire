@@ -199,6 +199,15 @@ const createIotSocketServer = () => {
     };
 
     const handleReading = async (frame) => {
+      // TEMPORARY: log the exact bridge payload before validation/persistence.
+      // Never log device tokens or beneficiary data here.
+      logger.info("[WEIGH-DIAG] Raw device reading at ingestion", {
+        deviceId: device.device_id,
+        grams: frame?.grams,
+        rawValue: frame?.rawValue,
+        calculatedGrams: frame?.calculatedGrams,
+        ts: frame?.ts,
+      });
       const { error, value } = deviceReadingFrameSchema.validate(frame);
       if (error) {
         logger.warn("[IoT] Dropped invalid frame", {
@@ -231,6 +240,13 @@ const createIotSocketServer = () => {
       const session = await dispenseSessionService.findAttachedSessionForDevice(
         device.device_id,
       );
+      logger.info("[WEIGH-DIAG] Validated reading/session binding", {
+        deviceId: device.device_id,
+        shopId: device.shop_id,
+        sessionId: session?.id || null,
+        sessionState: session?.state || null,
+        grams: value.grams,
+      });
 
       const result = await iotController.persistReading(
         device.device_id,
