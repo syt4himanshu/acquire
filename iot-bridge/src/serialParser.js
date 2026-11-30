@@ -77,7 +77,7 @@ const unparsed = (line, reason) => ({ type: "unparsed", reason, raw: line });
 
 // Normalises a numeric weight into an integer gram reading, or explains why it
 // isn't one.
-const toReading = (rawGrams, line, deviceTs) => {
+const toReading = (rawGrams, line, deviceTs, diagnostics = {}) => {
     // Type-checked before Number() rather than relying on it: Number(null) is 0
     // and Number(true) is 1, so a frame with a null/absent/boolean grams field
     // would otherwise arrive as a perfectly plausible 0 g or 1 g reading. A
@@ -113,13 +113,15 @@ const toReading = (rawGrams, line, deviceTs) => {
         grams,
         deviceTs: Number.isFinite(parsedTs) ? parsedTs : null,
         raw: line,
+        rawValue: Number.isFinite(Number(diagnostics.rawValue)) ? Number(diagnostics.rawValue) : null,
+        calculatedGrams: Number.isFinite(Number(diagnostics.calculatedGrams)) ? Number(diagnostics.calculatedGrams) : null,
     };
 };
 
 const parseJsonFrame = (parsed, line) => {
     switch (parsed.type) {
         case "reading":
-            return toReading(parsed.grams, line, parsed.ts);
+            return toReading(parsed.grams, line, parsed.ts, parsed);
 
         case "hello":
             return {
